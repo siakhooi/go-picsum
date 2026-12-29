@@ -29,6 +29,7 @@ GLOBAL OPTIONS:
    --gray, -g                  convert image to grayscale
    --blur, -b                  apply blur effect to image
    --blurlevel int, -B int     apply blur effect with specific level 1-10 (supersedes -b) (default: 0)
+   --webp, -w                  download image in WebP format
    --quiet, -q                 suppress output messages
    --output string, -o string  output file path
    --force, -f                 overwrite existing file without prompting
@@ -42,9 +43,13 @@ GLOBAL OPTIONS:
 ```bash
 $ picsum 200
 $ picsum 200 300
+$ picsum -w 200 300
 ```
 
 `picsum 200` fetches a square 200×200 image. `picsum 200 300` fetches a 200×300 (width × height) image.
+
+Use `-w` or `--webp` to request WebP. For example, `picsum -w 200 300` saves `200x300.webp`.
+The default format is JPEG. With `-o`, the specified path is used as given.
 
 ## Installation
 

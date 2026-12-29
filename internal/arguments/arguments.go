@@ -18,6 +18,7 @@ type Options struct {
 	Grayscale  bool
 	Blur       bool
 	BlurLevel  int
+	WebP       bool
 	Quiet      bool
 	OutputPath string
 	Force      bool
@@ -53,7 +54,7 @@ func ValidateOptions(opts *Options) error {
 // ProcessImage handles the complete image processing workflow
 func ProcessImage(args []string, opts *Options) error {
 	// Build URL and filename based on arguments
-	url, filename, err := urlbuilder.BuildURL(args, opts.ImageID, opts.Seed, opts.Grayscale, opts.Blur, opts.BlurLevel)
+	url, filename, err := urlbuilder.BuildURL(args, opts.ImageID, opts.Seed, opts.Grayscale, opts.Blur, opts.BlurLevel, opts.WebP)
 	if err != nil {
 		return err
 	}

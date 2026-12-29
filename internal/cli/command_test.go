@@ -2,11 +2,69 @@ package cli
 
 import (
 	"context"
+	"io"
+	"net/http"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/urfave/cli/v3"
 )
+
+type imageTransport struct {
+	url string
+}
+
+func (tr *imageTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	tr.url = req.URL.String()
+	return &http.Response{
+		StatusCode: http.StatusOK,
+		Body:       io.NopCloser(strings.NewReader("image data")),
+	}, nil
+}
+
+func TestWebP(t *testing.T) {
+	for _, tt := range []struct {
+		name     string
+		args     []string
+		url      string
+		filename string
+	}{
+		{"square", []string{"--webp", "200"}, "https://picsum.photos/200.webp", "200.webp"},
+		{
+			"ID and filters", []string{"-w", "-i", "237", "-g", "-B", "3", "200", "300"},
+			"https://picsum.photos/id/237/200/300.webp?grayscale&blur=3",
+			"id_237_200x300_gray_blur3.webp",
+		},
+		{
+			"custom path", []string{"-w", "-s", "demo", "-o", "custom", "100"},
+			"https://picsum.photos/seed/demo/100.webp", "custom",
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			original := http.DefaultTransport
+			tr := &imageTransport{}
+			http.DefaultTransport = tr
+			t.Cleanup(func() { http.DefaultTransport = original })
+
+			args := append([]string{"picsum", "-q"}, tt.args...)
+			if err := BuildCommand().Run(t.Context(), args); err != nil {
+				t.Fatal(err)
+			}
+			if tr.url != tt.url {
+				t.Errorf("requested %q, want %q", tr.url, tt.url)
+			}
+			data, err := os.ReadFile(tt.filename)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(data) != "image data" {
+				t.Errorf("unexpected file content: %q", data)
+			}
+		})
+	}
+}
 
 func TestBuildCommand(t *testing.T) {
 	cmd := BuildCommand()
@@ -32,16 +90,16 @@ func TestBuildCommand(t *testing.T) {
 		t.Fatal("BuildCommand() Flags is nil")
 	}
 
-	if len(cmd.Flags) != 9 {
-		t.Errorf("BuildCommand() Flags length = %v, want %v", len(cmd.Flags), 9)
+	if len(cmd.Flags) != 10 {
+		t.Errorf("BuildCommand() Flags length = %v, want %v", len(cmd.Flags), 10)
 	}
 }
 
 func TestBuildFlags(t *testing.T) {
 	flags := buildFlags()
 
-	if len(flags) != 9 {
-		t.Errorf("buildFlags() returned %d flags, want 9", len(flags))
+	if len(flags) != 10 {
+		t.Errorf("buildFlags() returned %d flags, want 10", len(flags))
 	}
 
 	tests := []struct {
@@ -85,6 +143,13 @@ func TestBuildFlags(t *testing.T) {
 			flagType:    "*cli.IntFlag",
 			aliases:     []string{"B"},
 			description: "apply blur effect with specific level 1-10 (supersedes -b)",
+		},
+		{
+			name:        "webp flag",
+			flagName:    "webp",
+			flagType:    "*cli.BoolFlag",
+			aliases:     []string{"w"},
+			description: "download image in WebP format",
 		},
 		{
 			name:        "quiet flag",
@@ -570,6 +635,7 @@ func TestBuildFlags_AllAliases(t *testing.T) {
 		"gray":      {"g"},
 		"blur":      {"b"},
 		"blurlevel": {"B"},
+		"webp":      {"w"},
 		"quiet":     {"q"},
 		"output":    {"o"},
 		"force":     {"f"},
