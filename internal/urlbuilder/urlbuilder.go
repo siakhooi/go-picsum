@@ -31,7 +31,7 @@ func buildQueryParamsAndSuffix(grayscale, blur bool, blurLevel int) (queryParams
 }
 
 // BuildURL constructs the picsum.photos URL and filename based on arguments and options
-func BuildURL(args []string, imageID string, seed string, grayscale bool, blur bool, blurLevel int) (imageURL, filename string, err error) {
+func BuildURL(args []string, imageID string, seed string, grayscale bool, blur bool, blurLevel int, webp bool) (imageURL, filename string, err error) {
 	subPath := ""
 	filePrefix := ""
 
@@ -67,8 +67,13 @@ func BuildURL(args []string, imageID string, seed string, grayscale bool, blur b
 	}
 
 	queryParams, filenameSuffix := buildQueryParamsAndSuffix(grayscale, blur, blurLevel)
+	extension := ".jpg"
+	if webp {
+		extension = ".webp"
+		imageURL += extension
+	}
 	imageURL += queryParams
-	filename += filenameSuffix + ".jpg"
+	filename += filenameSuffix + extension
 
 	return imageURL, filename, nil
 }

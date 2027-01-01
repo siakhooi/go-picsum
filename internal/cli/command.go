@@ -55,6 +55,11 @@ func buildFlags() []cli.Flag {
 			Usage:   "apply blur effect with specific level 1-10 (supersedes -b)",
 		},
 		&cli.BoolFlag{
+			Name:    "webp",
+			Aliases: []string{"w"},
+			Usage:   "download image in WebP format",
+		},
+		&cli.BoolFlag{
 			Name:    "quiet",
 			Aliases: []string{"q"},
 			Usage:   "suppress output messages",
@@ -107,6 +112,7 @@ func runAction(_ context.Context, c *cli.Command) error {
 		Grayscale:  c.Bool("gray"),
 		Blur:       c.Bool("blur"),
 		BlurLevel:  c.Int("blurlevel"),
+		WebP:       c.Bool("webp"),
 		Quiet:      c.Bool("quiet"),
 		OutputPath: c.String("output"),
 		Force:      c.Bool("force"),
